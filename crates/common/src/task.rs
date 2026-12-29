@@ -6,7 +6,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
-use futures_util::future::{self, FutureExt as _};
+use futures_util::future::{self, BoxFuture, FutureExt as _};
 use pin_project_lite::pin_project;
 use tokio::runtime::{EnterGuard, Handle};
 use tokio::task::JoinHandle;
@@ -115,6 +115,10 @@ impl Tasks {
     where
         F: Future<Output = ()> + Send + 'static,
     {
+        self.spawn_unit(task.boxed())
+    }
+
+    fn spawn_unit(&self, task: BoxFuture<'static, ()>) -> JoinHandle<()> {
         self.handle
             .spawn(self.tracked(self.until_stopped(task).map(drop)))
     }
@@ -263,7 +267,6 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-    use futures_util::future::BoxFuture;
     use tokio::task::AbortHandle;
 
     use super::*;
