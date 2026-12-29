@@ -176,8 +176,9 @@ replays the list on the new release.
 
 ## Commits
 
-- `cargo xtask check-commits <range>` holds each message to a Conventional Commits subject with a scope
-  (`docs(agents): …`) and no trailer that credits or links a coding agent. One concern per commit.
+- Use a nonempty subject in any language. Conventional Commits prefixes are optional. One concern per commit.
+- `cargo xtask check-commits <range>` checks for empty subjects, coding agent credits in the body, and the
+  internal names and third-party module references described in Comments And Docs.
 - No machine-local identifiers in anything committed: home directories, user names, absolute checkout paths, host
   names, personal emails. Use a path relative to the repository, `$HOME` or a placeholder.
 - Never push. Pushing Concord, and FlClash's pointer to it, is the user's step.

@@ -1,16 +1,10 @@
-//! `xtask check-commits <git log revisions>`: holds commit messages to `rules.md`, Commits: a Conventional
-//! Commits subject with a scope, no trailer or line that credits or links a coding agent, none of the
-//! internal coordination names the published tree keeps out (`internal_marks`), and no published
-//! third-party module's mark or link (`module_marks`). Commits older than the one that added this file
-//! are skipped: published history, which other repositories pin, cannot be reworded.
+//! `check-commits` skips commits older than the one that added this file because other repositories
+//! pin that published history.
 
 use std::process::Command;
 
 const SELF: &str = "xtask/src/commits.rs";
 
-const TYPES: &[&str] = &[
-    "build", "chore", "ci", "docs", "feat", "fix", "perf", "refactor", "revert", "style", "test",
-];
 const AGENT_KEYS: &[&str] = &[
     "co-authored-by",
     "assisted-by",
@@ -63,10 +57,6 @@ pub fn check(revisions: &[String]) -> Result<(), String> {
     if problems.is_empty() {
         Ok(())
     } else {
-        problems.push(format!(
-            "types: {}; `Revert \"...\"` subjects pass as git writes them",
-            TYPES.join(", ")
-        ));
         Err(problems.join("\n"))
     }
 }
@@ -92,13 +82,11 @@ fn baseline() -> Result<Option<String>, String> {
 
 fn message_problems(message: &str) -> Vec<String> {
     let mut problems = Vec::new();
-    let subject = message.lines().next().unwrap_or("");
-    if !subject_ok(subject) {
-        problems.push(format!(
-            "subject `{subject}` is not `<type>(<scope>): <summary>`"
-        ));
+    let mut lines = message.lines();
+    if lines.next().unwrap_or_default().trim().is_empty() {
+        problems.push("commit subject is empty".into());
     }
-    for line in message.lines().skip(1) {
+    for line in lines {
         if credits_an_agent(line) {
             problems.push(format!("`{line}` credits or links a coding agent"));
         }
@@ -110,27 +98,6 @@ fn message_problems(message: &str) -> Vec<String> {
     }
     problems.extend(crate::module_marks::message_problems(message));
     problems
-}
-
-fn subject_ok(subject: &str) -> bool {
-    if subject.starts_with("Revert \"") {
-        return true;
-    }
-    let Some((kind, rest)) = subject.split_once('(') else {
-        return false;
-    };
-    let Some((scope, rest)) = rest.split_once(')') else {
-        return false;
-    };
-    let rest = rest.strip_prefix('!').unwrap_or(rest);
-    TYPES.contains(&kind)
-        && !scope.is_empty()
-        && scope
-            .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "-_./, ".contains(c))
-        && rest
-            .strip_prefix(": ")
-            .is_some_and(|summary| !summary.trim().is_empty())
 }
 
 fn credits_an_agent(line: &str) -> bool {
@@ -165,29 +132,24 @@ mod tests {
     }
 
     #[test]
-    fn scoped_subjects_pass() {
+    fn subjects_do_not_require_a_type_or_scope() {
         for subject in [
+            "Show how to reproduce failed commit checks",
+            "放宽提交标题格式限制",
+            "fix: keep the queue whole",
             "fix(tun): keep the queue whole",
             "feat(mitm)!: drop the old rewrite form",
             "docs(agents, ci): name the weekly checks",
             "Revert \"fix(proxy): keep the AnyTLS session connection whole under a lock\"",
         ] {
-            assert!(subject_ok(subject), "{subject}");
+            assert!(message_problems(subject).is_empty(), "{subject}");
         }
     }
 
     #[test]
-    fn unscoped_or_untyped_subjects_fail() {
-        for subject in [
-            "fix: no scope",
-            "fix(): empty scope",
-            "Fix(tun): capital type",
-            "wip(tun): unknown type",
-            "fix(tun):no space",
-            "fix(tun): ",
-            "Initial commit",
-        ] {
-            assert!(!subject_ok(subject), "{subject}");
+    fn empty_subjects_are_reported() {
+        for message in ["", " \t", "\n\nBody only"] {
+            assert_eq!(message_problems(message), ["commit subject is empty"]);
         }
     }
 
@@ -199,7 +161,9 @@ mod tests {
             "Generated with an assistant",
             "Reviewed-by: Codex",
         ] {
-            assert!(credits_an_agent(line), "{line}");
+            let found = message_problems(&format!("Keep the queue whole\n\n{line}"));
+            assert_eq!(found.len(), 1, "{line}: {found:?}");
+            assert!(found[0].contains("credits or links a coding agent"));
         }
     }
 

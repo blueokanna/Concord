@@ -133,17 +133,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Rust cache
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          key: ${{ matrix.target }}
-
       - name: Set up the NDK
         uses: ./.github/actions/android-ndk
         with:
           target: ${{ matrix.target }}
           clang: ${{ matrix.clang }}
           abi: ${{ matrix.abi }}
+
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.target }}-${{ hashFiles('.github/actions/android-ndk/action.yml') }}
+          env-vars: ANDROID_NDK_ROOT
 
       - name: Install CA certificates
         uses: ./.github/actions/ca-bundle

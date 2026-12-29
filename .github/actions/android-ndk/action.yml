@@ -1,6 +1,5 @@
 name: android-ndk
-description: >-
-  Installs the NDK FlClash's `cargoCore` builds `libconcord.so` with and sets the variables it sets for one target.
+description: Configures the pinned NDK for building Concord's libconcord.so for one Android ABI.
 
 inputs:
   target:
@@ -35,18 +34,19 @@ runs:
              -x "$host/bin/llvm-ar" && -d "$host/sysroot/usr/include" && -f "$ndk/build/cmake/android.toolchain.cmake" ]] &&
             grep -Fxq "Pkg.Revision = $NDK_VERSION" "$ndk/source.properties"
         }
-        if ! use_ndk "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/$NDK_VERSION"; then
-          dir=$(mktemp -d "$RUNNER_TEMP/ndk.XXXXXX")
-          archive=$dir/$NDK_RELEASE-linux.zip
+        # CMake records absolute compiler paths in the cached Cargo build directory.
+        downloaded=$RUNNER_TEMP/$NDK_RELEASE
+        if ! use_ndk "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/$NDK_VERSION" && ! use_ndk "$downloaded"; then
+          archive=$RUNNER_TEMP/$NDK_RELEASE-linux.zip
           if ! curl -fsSL --retry 3 --retry-all-errors -o "$archive" \
               "https://dl.google.com/android/repository/$NDK_RELEASE-linux.zip"; then
             echo "::error::Could not download NDK $NDK_VERSION for $TARGET after retries"
             exit 1
           fi
           echo "$NDK_SHA256  $archive" | sha256sum -c -
-          unzip -q "$archive" -d "$dir"
+          unzip -qo "$archive" -d "$RUNNER_TEMP"
           rm "$archive"
-          if ! use_ndk "$dir/$NDK_RELEASE"; then
+          if ! use_ndk "$downloaded"; then
             echo "::error::NDK $NDK_VERSION is missing the toolchain for $TARGET"
             exit 1
           fi
@@ -54,7 +54,7 @@ runs:
 
         under=${TARGET//-/_}
         upper=${under^^}
-        toolchain=$RUNNER_TEMP/android.toolchain.cmake
+        toolchain=$RUNNER_TEMP/$TARGET.toolchain.cmake
         printf 'set(ANDROID_ABI "%s")\nset(ANDROID_PLATFORM "android-%s")\ninclude("%s")\n' \
           "$ABI" "$API" "$ndk/build/cmake/android.toolchain.cmake" > "$toolchain"
         {
