@@ -16,37 +16,55 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Install the NDK
+    - name: Set up the Android toolchain
       shell: bash
       env:
         NDK_VERSION: 28.2.13676358
-      run: |
-        "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
-        echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
-
-    - name: Point cargo at the NDK
-      shell: bash
-      env:
+        NDK_RELEASE: android-ndk-r28c
+        NDK_SHA256: dfb20d396df28ca02a8c708314b814a4d961dc9074f9a161932746f815aa552f
         API: 24
         TARGET: ${{ inputs.target }}
         CLANG: ${{ inputs.clang }}
         ABI: ${{ inputs.abi }}
       run: |
-        ndk=$ANDROID_NDK_ROOT
-        host=$(ls -d "$ndk"/toolchains/llvm/prebuilt/*/)
-        clang=${host}bin/$CLANG$API-clang
+        use_ndk() {
+          ndk=$1
+          host=$ndk/toolchains/llvm/prebuilt/linux-x86_64
+          compiler=$host/bin/$CLANG$API-clang
+          [[ -x "$compiler" && -x "$compiler++" && -x "$host/bin/clang" && -x "$host/bin/clang++" &&
+             -x "$host/bin/llvm-ar" && -d "$host/sysroot/usr/include" && -f "$ndk/build/cmake/android.toolchain.cmake" ]] &&
+            grep -Fxq "Pkg.Revision = $NDK_VERSION" "$ndk/source.properties"
+        }
+        if ! use_ndk "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/$NDK_VERSION"; then
+          dir=$(mktemp -d "$RUNNER_TEMP/ndk.XXXXXX")
+          archive=$dir/$NDK_RELEASE-linux.zip
+          if ! curl -fsSL --retry 3 --retry-all-errors -o "$archive" \
+              "https://dl.google.com/android/repository/$NDK_RELEASE-linux.zip"; then
+            echo "::error::Could not download NDK $NDK_VERSION for $TARGET after retries"
+            exit 1
+          fi
+          echo "$NDK_SHA256  $archive" | sha256sum -c -
+          unzip -q "$archive" -d "$dir"
+          rm "$archive"
+          if ! use_ndk "$dir/$NDK_RELEASE"; then
+            echo "::error::NDK $NDK_VERSION is missing the toolchain for $TARGET"
+            exit 1
+          fi
+        fi
+
         under=${TARGET//-/_}
         upper=${under^^}
         toolchain=$RUNNER_TEMP/android.toolchain.cmake
         printf 'set(ANDROID_ABI "%s")\nset(ANDROID_PLATFORM "android-%s")\ninclude("%s")\n' \
           "$ABI" "$API" "$ndk/build/cmake/android.toolchain.cmake" > "$toolchain"
         {
+          echo "ANDROID_NDK_ROOT=$ndk"
           echo "ANDROID_NDK_HOME=$ndk"
-          echo "CC_$under=$clang"
-          echo "CXX_$under=$clang++"
-          echo "AR_$under=${host}bin/llvm-ar"
-          echo "CARGO_TARGET_${upper}_LINKER=$clang"
+          echo "CC_$under=$compiler"
+          echo "CXX_$under=$compiler++"
+          echo "AR_$under=$host/bin/llvm-ar"
+          echo "CARGO_TARGET_${upper}_LINKER=$compiler"
           echo "CMAKE_TOOLCHAIN_FILE_$under=$toolchain"
-          echo "BINDGEN_EXTRA_CLANG_ARGS_$under=--sysroot=${host}sysroot --target=$CLANG$API"
+          echo "BINDGEN_EXTRA_CLANG_ARGS_$under=--sysroot=$host/sysroot --target=$CLANG$API"
           echo "BORING_BSSL_RUST_CPPLIB=c++_static"
         } >> "$GITHUB_ENV"
