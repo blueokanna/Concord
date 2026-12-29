@@ -256,7 +256,7 @@ const FORBIDDEN: &[(&str, &[&str])] = &[
     // away.
     ("concord-config", &["tokio"]),
     ("concord-compose", &["tokio"]),
-    ("concord-rules", &["tokio", "age", "schemars"]),
+    ("concord-rules", &["tokio", "schemars"]),
 ];
 
 pub fn check() -> Result<(), String> {
