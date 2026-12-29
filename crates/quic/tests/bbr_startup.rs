@@ -2,7 +2,7 @@
 //! BBR profiles driven through real `quinn_proto::Connection` callbacks.
 //!
 //! Direct `Mode` state-machine assertions (Startup/ProbeRtt/quiescence/expiry) live in the unit
-//! tests in `vendor/quinn-proto/src/congestion/bbr/mod.rs`; these integration tests verify only the
+//! tests in `quinn-proto/src/congestion/bbr/mod.rs`; these integration tests verify only the
 //! observable end-to-end window contract over a real connection.
 
 use std::any::Any;

@@ -3,6 +3,7 @@
 
 mod error;
 mod registry;
+#[cfg(any(feature = "schema", test))]
 mod schema;
 pub mod types;
 
@@ -11,6 +12,7 @@ pub use error::{
     METHOD_NOT_FOUND, PARSE_ERROR,
 };
 pub use registry::{Cap, Exec, Kind, METHODS, MethodSpec, StreamPolicy, method};
+#[cfg(any(feature = "schema", test))]
 pub use schema::api_schema;
 
 pub const PROTOCOL_VERSION: u32 = 1;

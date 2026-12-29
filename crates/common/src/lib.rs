@@ -1,31 +1,25 @@
 //! Small types and traits shared across layers. `addr` and `meta` have no async
 //! dependency, so `concord-config` and `concord-rules` can use them without tokio.
 
+pub use concord_kernel::{
+    cidr, domain, domain_pattern, escape, http_text, quota, redirect, tls_wire, varint, xhttp,
+};
+
 pub mod addr;
 pub mod backoff;
 #[cfg(feature = "io")]
 pub mod basic;
 pub mod budget;
-pub mod cidr;
 pub mod clock;
 pub mod console;
-pub mod domain;
-pub mod escape;
 mod excerpt;
-pub mod http_text;
 pub mod meta;
 pub mod options;
 pub mod pressure;
-pub mod quota;
-pub mod redirect;
 pub mod sync;
 mod timing;
-pub mod tls_wire;
-pub mod varint;
 #[cfg(feature = "io")]
 pub mod waiters;
-mod window;
-pub mod xhttp;
 #[cfg(any(test, feature = "zstd"))]
 pub mod zstd;
 
@@ -96,6 +90,7 @@ pub const PRODUCT_NAME: &str = match option_env!("CONCORD_PRODUCT_NAME") {
 
 pub use addr::{Address, Host, IpVersion, Network, ip4p_target};
 pub use clock::ClockOffset;
+pub use concord_kernel::window::{H2WindowLimit, QuicWindowLimit};
 pub use excerpt::Excerpt;
 pub use meta::{
     DnsMode, FlowKey, FlowMeta, HttpFacts, InboundInfo, InboundKind, ProcessInfo, RouteState,
@@ -106,7 +101,6 @@ pub use options::{CoreOptions, DEFAULT_TEST_URL, FindProcessMode, LogLevel, Test
 pub use pressure::memory_pressure;
 pub use pressure::{MemoryPressure, under_memory_pressure};
 pub use timing::{ConnStep, ConnTiming};
-pub use window::{H2WindowLimit, QuicWindowLimit};
 
 #[cfg(feature = "io")]
 pub use conn::{ConnEnd, ConnFailure, ConnMeta, ConnRecord, EndReason, FailureKind};

@@ -1,14 +1,15 @@
-use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// The kind of network a `mesh.*` call is about.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum MeshNetwork {
     Tailscale,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum MeshState {
     /// Coming up. A node state the core does not know is reported as this too.
@@ -24,7 +25,8 @@ pub enum MeshState {
 }
 
 /// Where an interactive login stands.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(tag = "state", rename_all = "camelCase")]
 pub enum MeshLogin {
     /// None is under way.
@@ -39,7 +41,8 @@ pub enum MeshLogin {
 }
 
 /// How a ping reached its peer.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum MeshPath {
     Direct,

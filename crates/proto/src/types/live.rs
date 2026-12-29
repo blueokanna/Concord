@@ -1,4 +1,3 @@
-use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::{ChangeOrigin, LogLevel, Network, StateChangeKind, WatchOptions};
@@ -434,7 +433,8 @@ dto! {
 /// to the target opened but the exchange over it failed, as when a proxy server
 /// closes, resets or breaks its protocol. `other` takes the rest, a resolver's own
 /// error among them.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum ConnectionFailureKind {
     Timeout,
@@ -448,7 +448,8 @@ pub enum ConnectionFailureKind {
 /// Why a connection ended. `local`, `remote`: that side finished first. `finished`: both
 /// did and nothing tells which first. `core`: the core closed it (`connection.close`, a
 /// config change, a full UDP table, a stop). `failed`: its dial failed, as `failure` says.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum ConnectionEndReason {
     Local,
@@ -461,7 +462,8 @@ pub enum ConnectionEndReason {
     Failed,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum FaultService {
     Mixed,
@@ -475,7 +477,8 @@ pub enum FaultService {
     Listener,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum FaultReason {
     AddressInUse,
@@ -484,7 +487,8 @@ pub enum FaultReason {
     Other,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum EngineState {
     Created,
@@ -496,7 +500,8 @@ pub enum EngineState {
 
 /// A device the core creates itself, or a descriptor the host opened and
 /// registered beforehand.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum TunSource {
     Device {
@@ -508,7 +513,8 @@ pub enum TunSource {
     },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ResourceKind {
     ProxyProvider,
@@ -518,7 +524,8 @@ pub enum ResourceKind {
     MitmModule,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ResourcePhase {
     Updating,
@@ -529,7 +536,8 @@ pub enum ResourcePhase {
 }
 
 /// One entry of `events.watch`.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum CoreEvent {
     /// One step of a fetch of a provider or a geo database, whatever started

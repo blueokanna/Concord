@@ -29,7 +29,8 @@ impl Opt {
 /// Each crate, its release `opt-level`, and exactly the workspace crates it
 /// depends on directly.
 const LAYERS: &[(&str, Opt, &[&str])] = &[
-    ("concord-common", Opt::Speed, &[]),
+    ("concord-kernel", Opt::Speed, &[]),
+    ("concord-common", Opt::Speed, &["concord-kernel"]),
     (
         "concord-config",
         Opt::Size,
@@ -255,7 +256,7 @@ const FORBIDDEN: &[(&str, &[&str])] = &[
     // away.
     ("concord-config", &["tokio"]),
     ("concord-compose", &["tokio"]),
-    ("concord-rules", &["tokio"]),
+    ("concord-rules", &["tokio", "age", "schemars"]),
 ];
 
 pub fn check() -> Result<(), String> {

@@ -24,7 +24,6 @@ concord-tailscale = { workspace = true }
 concord-tls = { workspace = true }
 arc-swap = { workspace = true }
 async-trait = { workspace = true }
-gotatun = { workspace = true }
 hickory-proto = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }
@@ -33,7 +32,6 @@ tokio-util = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
-concord-netstack = { workspace = true, features = ["testing"] }
 concord-proxy = { workspace = true, features = ["testing"] }
 concord-tailscale = { workspace = true, features = ["testing"] }
 tempfile = { workspace = true }

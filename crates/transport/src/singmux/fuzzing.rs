@@ -59,7 +59,7 @@ pub(crate) enum Outcome {
 /// when bit 1 is set; with bit 0 set a client stream is opened over it, of the kind bits 2-3
 /// pick. Either must come to the same outcome whatever pieces the bytes arrive in, as long
 /// as the session is still running once they are all read. An h2mux session is served but
-/// not compared: the vendored h2 answers a client that breaks the protocol (a stream opened
+/// not compared: the patched h2 answers a client that breaks the protocol (a stream opened
 /// after its own GOAWAY, DATA after END_STREAM) by closing the connection or resetting the
 /// stream according to whether the server has yet let go of that stream, which depends on
 /// when the reads ended.

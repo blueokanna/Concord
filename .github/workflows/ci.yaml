@@ -69,7 +69,7 @@ jobs:
       # The workspace build turns these features on, so only a crate built alone goes without them.
       - name: Clippy crates without their optional features
         run: |
-          for crate in concord-common concord-engine concord-mitm; do
+          for crate in concord-common concord-config concord-engine concord-mitm concord-proto; do
             cargo clippy -p "$crate" --no-default-features --all-targets --locked -- -D warnings
           done
           # Its `server` feature is not a default one, so the loop above, held to those, leaves it out.
@@ -80,6 +80,11 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
+      - name: Check the network primitives without an OS
+        run: |
+          rustup target add thumbv7em-none-eabi
+          cargo check --locked -p concord-kernel --target thumbv7em-none-eabi
+
       - name: Check crate layers
         run: cargo run --locked -p xtask -- check-layers
 
@@ -89,8 +94,8 @@ jobs:
       - name: Check dependencies
         run: cargo deny check
 
-      - name: Check the vendored crates against advisories
-        run: cargo run --locked -p xtask -- check-vendor-advisories
+      - name: Check the patched crates against advisories
+        run: cargo run --locked -p xtask -- check-patch-advisories
 
       - name: Check fuzz targets
         run: cargo check --locked --manifest-path fuzz/Cargo.toml
@@ -117,7 +122,7 @@ jobs:
 
       - name: Test crates without their optional features
         run: |
-          for crate in concord-common concord-engine concord-mitm; do
+          for crate in concord-common concord-config concord-engine concord-mitm concord-proto; do
             cargo test -p "$crate" --no-default-features --locked
           done
 
@@ -143,8 +148,8 @@ jobs:
       - name: Check that no tracked file changed
         run: git diff --exit-code
 
-  vendor:
-    name: Vendored crates
+  patched:
+    name: Patched crates
     if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -157,18 +162,16 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Test vendored h2 and its upstream suite
+      - name: Test patched h2 and its upstream suite
         run: cargo run --locked -p xtask -- test-h2
 
-      - name: Test the other vendored crates
-        run: cargo run --locked -p xtask -- test-vendor
+      - name: Test the other patched crates
+        run: cargo run --locked -p xtask -- test-patched
 
       - name: Check that no file changed or appeared
         run: |
-          git status --porcelain --ignored -- vendor
           git status --porcelain
           test -z "$(git status --porcelain)"
-          test -z "$(git status --porcelain --ignored -- vendor)"
 
   release:
     name: Release build

@@ -20,6 +20,10 @@ mod mihomo_keys;
 mod mitm_fixtures;
 mod module_corpus;
 mod module_marks;
+mod patch_advisories;
+mod patch_cargo;
+#[cfg(test)]
+mod patches;
 mod public_suffix;
 #[cfg(test)]
 mod public_tree;
@@ -35,15 +39,11 @@ mod sources;
 mod stream_policy;
 #[cfg(test)]
 mod task_owner;
-mod test_vendor;
+mod test_patch;
 #[cfg(test)]
 mod tunables;
 #[cfg(test)]
 mod unsafe_policy;
-mod vendor_advisories;
-mod vendor_cargo;
-#[cfg(test)]
-mod vendor_patches;
 
 use std::process::ExitCode;
 
@@ -59,14 +59,14 @@ fn main() -> ExitCode {
         Some("mihomo-keys") => mihomo_keys::run(args.next().as_deref()),
         Some("dist") => dist::run(args.collect()),
         Some("test-h2") => h2_tests::run(),
-        Some("test-vendor") => test_vendor::run(&args.collect::<Vec<_>>()),
-        Some("check-vendor-advisories") => vendor_advisories::check(),
+        Some("test-patched") => test_patch::run(&args.collect::<Vec<_>>()),
+        Some("check-patch-advisories") => patch_advisories::check(),
         Some("public-suffix") => public_suffix::run(),
         Some("module-corpus") => module_corpus::run(),
         _ => Err(
             "usage: xtask check-layers | schema [--check] | check-size <file> <max-bytes> \
              | check-commits <git log revisions> | check-comments [git diff revisions] | mihomo-keys <mihomo checkout> \
-             | test-h2 | test-vendor [crate...] | check-vendor-advisories | public-suffix | module-corpus | dist --target <triple> --out <dir> | bench [--quick|--full] [--base <rev>|--no-baseline] [--mihomo <path>] [concord-bench run options]"
+             | test-h2 | test-patched [crate...] | check-patch-advisories | public-suffix | module-corpus | dist --target <triple> --out <dir> | bench [--quick|--full] [--base <rev>|--no-baseline] [--mihomo <path>] [concord-bench run options]"
                 .to_string(),
         ),
     };

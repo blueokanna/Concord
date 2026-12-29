@@ -65,7 +65,7 @@ Size every run to the change; none of the steps below runs the full gate.
   loop to the members that have them:
 
   ```sh
-  for crate in concord-common concord-engine concord-mitm; do
+  for crate in concord-common concord-config concord-engine concord-mitm concord-proto; do
     cargo clippy -p "$crate" --no-default-features --all-targets -- -D warnings
     cargo test -p "$crate" --no-default-features
   done
@@ -79,7 +79,7 @@ Size every run to the change; none of the steps below runs the full gate.
   node, lost or damaged data, a leak, a crash or a hang. One behaviour gets one test, not one for each input, and no
   test holds an internal detail.
 - The final run is not the full gate, not even for a change to a shared base: the root `Cargo.toml` and `Cargo.lock`,
-  `rust-toolchain.toml`, `vendor/`, `crates/common`, `crates/platform` and `crates/test-support`. Most of the workspace
+  `rust-toolchain.toml`, the pinned patches, `crates/common`, `crates/platform` and `crates/test-support`. Most of the workspace
   depends on those three crates, so `-p` names it anyway.
 - The full gate guards `main`: CI runs it on every push to `main` and on every pull request, and a failure is repaired
   by a further change.
@@ -109,15 +109,15 @@ platform whose code the change touches.
   `cargo test -p xtask tunables::tests::list_unregistered -- --ignored --nocapture` prints what is missing; after a
   change that moves a ratchet, `cargo test -p xtask ratchets::tests::regenerate -- --ignored` rewrites the file,
   keeping raise notes and marking a new growth `raised from <old>: ?` for you to replace with the reason.
-- `cargo xtask test-vendor [crate…]` runs each listed crate's lib tests `--locked` on a copy in a fresh temporary
-  directory, with `vendor/test-locks/<crate>/Cargo.lock` as its lockfile and the vendored crates in its graph patched
-  in, building into the shared target. It skips, by full name, only the upstream tests `vendor/PATCHES.md` lists as
-  known failures, and fails if one of them, or one of the Concord tests its suite in `xtask/src/test_vendor.rs` names
-  as gated by a feature or platform, is not in the crate's test list. `test-h2` runs vendored h2's unit and doc tests
-  on such a copy too, with its own skip list. After upgrading a vendored crate, regenerate its lockfile on a copy:
+- `cargo xtask test-patched [crate…]` runs each listed crate's lib tests `--locked` on a copy in a fresh temporary
+  directory using `test-locks/<crate>/Cargo.lock` from the pinned checkout, the workspace patches and the shared target.
+  It skips, by full name, only the upstream tests `.agents/PATCHES.md` lists as
+  known failures, and fails if one of them, or one of the Concord tests its suite in `xtask/src/test_patch.rs` names
+  as gated by a feature or platform, is not in the crate's test list. `test-h2` runs patched h2's unit and doc tests
+  on such a copy too, with its own skip list. After upgrading a patched crate, regenerate its lockfile on a copy:
   `cargo generate-lockfile --manifest-path <copy>/Cargo.toml` with one
-  `--config 'patch.crates-io.<name>.path="vendor/<name>"'` per crate its suite patches (the crate itself pointing at
-  the copy), and store the `Cargo.lock` it writes as `vendor/test-locks/<crate>/Cargo.lock`.
+  `--config 'patch.crates-io.<name>.path="<absolute path>"'` per crate its suite patches (the crate itself pointing at
+  the copy), and store the `Cargo.lock` it writes as `test-locks/<crate>/Cargo.lock`.
 - `cargo xtask schema` rewrites `schema/config-schema.json` and `schema/api.json`; commit them with the change.
 - `cargo xtask mihomo-keys <mihomo checkout>` rewrites `schema/mihomo-keys.json`, the keys mihomo's
   `config/config.go` decodes per section, from the reference commit it names. Rerun it when the reference moves;
@@ -185,7 +185,7 @@ platform whose code the change touches.
     cargo build --manifest-path fuzz/Cargo.toml --release --target aarch64-unknown-linux-gnu --bin tls_record_read
   ```
 
-  The explicit `--target` keeps the flags off build scripts. `--cfg fuzzing` is left out: it compiles the vendored
+  The explicit `--target` keeps the flags off build scripts. `--cfg fuzzing` is left out: it compiles the patched
   h2's `fuzz_bridge`, which fails that crate's `missing_docs` lint.
 - `deny.toml`'s advisory exceptions each carry the reason the advisory does not reach Concord; keep that true when
   adding one.

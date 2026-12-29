@@ -1,4 +1,4 @@
-//! mihomo's shadowsocks listener (`listener/sing_shadowsocks/server.go`), on the vendored
+//! mihomo's shadowsocks listener (`listener/sing_shadowsocks/server.go`), on the patched
 //! crate's TCP server half and Concord's shared in-place UDP codec.
 
 use std::collections::{BTreeMap, HashMap};
@@ -91,7 +91,7 @@ impl Default for Kept {
     }
 }
 
-/// An AEAD-2022 server installs `clock` for the vendored crate's TCP timestamps and reads
+/// An AEAD-2022 server installs `clock` for the patched crate's TCP timestamps and reads
 /// it directly for UDP, as mihomo hands `ntp.Now` to its 2022 services (`v1.19.33`
 /// `listener/sing_shadowsocks/server.go:79`; `:89` and `:264`, for users, at `fea29264`).
 pub(super) fn build(

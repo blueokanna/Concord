@@ -28,7 +28,7 @@
   reason and in the test's `EXEMPT`. One is today: `crates/mitm/src/quickjs/bytecode.rs` compiles a script to QuickJS
   bytecode once and runs it in each run's fresh context, and copies a script's `Uint8Array`, which rquickjs 0.15
   offers only as raw or `unsafe` calls; it reads only bytecode the same process compiled.
-  `concord-tls` reads records through safe methods in `vendor/boring`.
+  `concord-tls` reads records through safe methods in `boring`.
 - `#[allow]` always carries a `reason` (clippy's `allow_attributes_without_reason`).
 - An error a caller branches on, or that reaches the host as a code, is a typed enum (`thiserror`) that keeps its
   cause as the source. An error that only joins a list of diagnostics shown to a person (a config line that does not
@@ -151,11 +151,11 @@ A key added to the parser, or a default that changes, goes into `docs/config.yam
   same change), and a new tunable without a basis fails at once. A literal inside an expression is not gated; the
   rule covers it and review enforces it.
 
-## Vendored Crates
+## Patched Crates
 
-`vendor/` holds crates.io releases, and one git revision (`easytier-proto`), with listed changes, wired through
+The pinned Git source holds crates.io releases, and one git revision (`easytier-proto`), with listed changes, wired through
 `[patch]`. Every source change carries
-a `Concord:` comment, and a change to a vendored crate updates `vendor/PATCHES.md` in the same commit. An upgrade
+a `Concord:` comment, and a change to a patched crate updates `.agents/PATCHES.md` in the same commit. An upgrade
 replays the list on the new release.
 
 ## Comments And Docs
@@ -166,7 +166,7 @@ replays the list on the new release.
   per line needs better names or smaller functions. No line-by-line `upstream: file.go` mappings.
 - Keep standalone comment lines, doc comments included, well under 5% of the lines a change adds:
   `cargo xtask check-comments <range>` fails a Rust file past 5% once it adds 20 lines. Delete commented-out code and
-  stale notes in files you touch. Lint directives, license headers and vendored upstream comments are exempt.
+  stale notes in files you touch. Lint directives, license headers and patched upstream comments are exempt.
 - Docs in this repository hold rules and facts, not narratives: no session history, conversation dates or agent names.
   A measured number carries its platform, case and the commit or run it came from.
 - Nothing tracked and no commit message names the project's own coordination (working directories and notes, run or

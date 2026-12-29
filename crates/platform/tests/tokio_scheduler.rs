@@ -1,4 +1,4 @@
-//! Regression tests for the vendored tokio multi-thread scheduler fixes.
+//! Regression tests for the patched tokio multi-thread scheduler fixes.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, mpsc};

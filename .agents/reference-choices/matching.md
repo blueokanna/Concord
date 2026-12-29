@@ -620,7 +620,7 @@ Concord already takes these from the references; keep them unless the reference 
   20,000-packet window cap, `standard` defaults with 2.0 Startup/Drain window gain (`K_DERIVED_HIGH_CWNDGAIN`),
   `drain_to_target = false`, and `startup_ack_aggregation = false`, and explicit pacing from the first packet with
   a 65,536 B/s floor, 1 ms minimum pacing delay, 100 ms unmeasured-RTT fallback, 10-packet minimum burst, and 4 ms
-  burst (`crates/quic/tests/quinn_bbr.rs`, `crates/quic/tests/bbr_startup.rs`).
+  burst (`vendor/quinn-proto/src/congestion/bbr/mod.rs`, `crates/quic/tests/bbr_startup.rs`).
 - [language-neutral] **Brutal** uses independent rate/ACK-ratio pacing: Hysteria's window is 1.5 times the
   bandwidth-delay product, using the greater of latest and smoothed RTT; Hysteria2 and ShadowQUIC use twice the
   smoothed-RTT product (mihomo `transport/hysteria/congestion/brutal.go:64-70`, pinned sing-quic
@@ -653,7 +653,7 @@ Concord already takes these from the references; keep them unless the reference 
   `transport/tuic/congestion_v2/brutal.go:60-62`, `CanSend`); Quinn reserves the next datagram before it sends, so the
   controller reports the reference window plus one current MTU for Hysteria and plus one byte more for Hysteria2 and
   ShadowQUIC, including the unknown-RTT fallback (`:73-76`, `:64-71`), and admits exactly what each reference admits.
-  All three pacers use the independent rate and burst supplied through the opt-in metrics API (`vendor/PATCHES.md`);
+  All three pacers use the independent rate and burst supplied through the opt-in metrics API (`.agents/PATCHES.md`);
   substituting the reference window factors into Quinn's default 1.25-window/RTT pacer would overrun the configured
   rate.
 

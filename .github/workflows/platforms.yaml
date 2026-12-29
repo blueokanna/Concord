@@ -47,8 +47,8 @@ jobs:
         run: cargo test --locked -p concord-tun --test wintun -- --ignored
 
       # mio's Concord tests cover its Windows code.
-      - name: Test vendored mio
-        run: cargo run --locked -p xtask -- test-vendor mio
+      - name: Test patched mio
+        run: cargo run --locked -p xtask -- test-patched mio
 
   windows-arm64-clippy:
     name: Windows arm64 clippy
@@ -78,8 +78,8 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       # cpufeatures' Concord test covers its Windows on Arm detection.
-      - name: Test vendored cpufeatures
-        run: cargo run --locked -p xtask -- test-vendor cpufeatures
+      - name: Test patched cpufeatures
+        run: cargo run --locked -p xtask -- test-patched cpufeatures
 
   macos-x86_64-clippy:
     name: macOS x86_64 clippy

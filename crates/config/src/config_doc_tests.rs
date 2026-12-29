@@ -147,6 +147,15 @@ fn the_file_and_each_example_load_without_a_notice() {
     assert_eq!(load(DOC).unwrap().warnings(), []);
     let mut problems = Vec::new();
     for (line, version) in versions() {
+        #[cfg(not(feature = "age"))]
+        if entries(&version, "proxy-providers")
+            .iter()
+            .any(|entry| !text(entry, "age-secret-key").is_empty())
+        {
+            let err = load(&version.to_string()).expect_err("age-secret-key needs age support");
+            assert!(err.message().contains("age support is disabled"), "{err:?}");
+            continue;
+        }
         match load(&version.to_string()).map(|profile| profile.warnings()) {
             Ok(warnings) if warnings.is_empty() => {}
             other => problems.push(format!("line {line}: {other:?}")),

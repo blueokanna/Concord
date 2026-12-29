@@ -1,6 +1,5 @@
 use std::collections::BTreeMap;
 
-use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::{Json, MitmIssue, MitmLineEntry};
@@ -173,7 +172,8 @@ dto! {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 pub enum MitmStatus {
     #[serde(rename = "1xx")]
     Informational,
@@ -195,7 +195,8 @@ pub enum MitmStatus {
 
 /// What a response holds, read from its `Content-Type`; `other` also takes a response
 /// without one and a request not answered yet.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum MitmKind {
     Json,
@@ -286,7 +287,8 @@ fn is_zero(value: &i64) -> bool {
 }
 
 /// One page of `mitm.query`, newest first, with what a view of the capture needs besides.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub struct MitmQueryAnswer {
     pub capturing: bool,
@@ -317,7 +319,8 @@ pub struct MitmQueryAnswer {
 }
 
 /// One exchange as `mitm.query` and `mitm.exchanges` list it.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub struct MitmExchangeSummary {
     pub id: i64,
@@ -362,7 +365,8 @@ pub struct MitmExchangeSummary {
 
 /// One request as the rules left it: the headers sent upstream and those answered to the
 /// client. The sizes and the protocol are the client's.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub struct MitmExchange {
     #[serde(flatten)]
@@ -384,7 +388,8 @@ pub struct MitmExchange {
     pub route: Option<MitmRouteNote>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 pub struct MitmAction {
     pub kind: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -397,7 +402,8 @@ pub struct MitmAction {
 }
 
 /// The rule that decided the request and the chain it left through, exit first.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub struct MitmRouteNote {
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -407,7 +413,8 @@ pub struct MitmRouteNote {
     pub chains: Vec<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub struct MitmCertificateInfo {
     pub pem: String,
@@ -419,7 +426,8 @@ pub struct MitmCertificateInfo {
     pub not_after: String,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub enum MitmAnswer {
     /// The rules rejected it, a `REJECT` policy or a `url-rewrite` reject line; a
@@ -433,7 +441,8 @@ pub enum MitmAnswer {
 }
 
 /// The process behind the connection an exchange went out on, kept after it closed.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub struct MitmApp {
     pub process: String,
@@ -445,7 +454,8 @@ pub struct MitmApp {
 
 /// Each dimension counts the matches of every other part of the filter, so a view can
 /// offer the other values of a dimension it already narrowed.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 pub struct MitmFacets {
     /// Keyed as `MitmStatus` names them.
     pub status: BTreeMap<String, u64>,
@@ -457,7 +467,8 @@ pub struct MitmFacets {
     pub app: BTreeMap<String, u64>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 pub struct MitmRateBucket {
     /// The second's start, in Unix milliseconds.
     pub t: i64,

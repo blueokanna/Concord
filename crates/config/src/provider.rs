@@ -596,11 +596,8 @@ pub fn parse_provider_content_bounded(
     age_secret_key: Option<&str>,
     decrypt_limit: u64,
 ) -> Result<Vec<Map>> {
-    let keys: Vec<&str> = age_secret_key
-        .filter(|k| !k.is_empty())
-        .into_iter()
-        .collect();
-    let plain = crypt::decrypt_config_bounded(bytes, &keys, decrypt_limit)?;
+    let key = age_secret_key.filter(|key| !key.is_empty());
+    let plain = crypt::decrypt_config_bounded(bytes, key.as_slice(), decrypt_limit)?;
     let parsed = std::str::from_utf8(&plain)
         .map_err(|_| ConfigError::new("yaml: invalid leading UTF-8 octet"))
         .and_then(|text| yaml::parse_document(text.strip_prefix('\u{feff}').unwrap_or(text)));

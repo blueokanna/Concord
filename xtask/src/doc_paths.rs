@@ -104,7 +104,7 @@ fn problem(root: &Path, path: &str, at: Option<usize>) -> Option<String> {
     if UPSTREAM.contains(&path) || path.starts_with(PRIVATE) {
         return None;
     }
-    let full = root.join(path);
+    let full = crate::patches::source_file(root, path);
     if !full.exists() {
         return Some(format!("`{path}` does not exist"));
     }

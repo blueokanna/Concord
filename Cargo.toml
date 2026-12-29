@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "crates/kernel",
     "crates/common",
     "crates/config",
     "crates/compose",
@@ -39,7 +40,6 @@ members = [
     "tools/bench",
     "xtask",
 ]
-exclude = ["vendor/boring", "vendor/cpufeatures", "vendor/easytier-proto", "vendor/gotatun", "vendor/h3", "vendor/h3-quinn", "vendor/h2", "vendor/mio", "vendor/quinn", "vendor/quinn-proto", "vendor/quinn-udp", "vendor/rustls", "vendor/shadowsocks", "vendor/tokio", "vendor/ts_tunnel", "vendor/tun-rs"]
 
 [workspace.package]
 version = "0.1.1"
@@ -50,6 +50,7 @@ publish = false
 repository = "https://github.com/concord-net/concord"
 
 [workspace.dependencies]
+concord-kernel = { path = "crates/kernel" }
 concord-common = { path = "crates/common", default-features = false }
 concord-config = { path = "crates/config" }
 concord-rules = { path = "crates/rules" }
@@ -70,7 +71,7 @@ concord-mesh = { path = "crates/mesh" }
 concord-netstack = { path = "crates/netstack" }
 concord-tun = { path = "crates/tun" }
 concord-engine = { path = "crates/engine", default-features = false }
-concord-proto = { path = "crates/proto" }
+concord-proto = { path = "crates/proto", default-features = false }
 concord-api = { path = "crates/api" }
 concord-controller = { path = "crates/controller" }
 concord-message = { path = "crates/message" }
@@ -283,6 +284,9 @@ opt-level = 3
 [profile.release.package.concord-tunnel]
 opt-level = 3
 
+[profile.release.package.concord-kernel]
+opt-level = 3
+
 [profile.release.package.concord-common]
 opt-level = 3
 
@@ -356,23 +360,24 @@ opt-level = 3
 [profile.release.package.rquickjs-sys]
 opt-level = 2
 
+# Concord protocol and runtime fixes, pinned together. See .agents/PATCHES.md.
 [patch.crates-io]
-cpufeatures = { path = "vendor/cpufeatures" }
-gotatun = { path = "vendor/gotatun" }
-h3 = { path = "vendor/h3" }
-h3-quinn = { path = "vendor/h3-quinn" }
-boring = { path = "vendor/boring" }
-h2 = { path = "vendor/h2" }
-tun-rs = { path = "vendor/tun-rs" }
-quinn = { path = "vendor/quinn" }
-quinn-proto = { path = "vendor/quinn-proto" }
-quinn-udp = { path = "vendor/quinn-udp" }
-shadowsocks = { path = "vendor/shadowsocks" }
-mio = { path = "vendor/mio" }
-tokio = { path = "vendor/tokio" }
-ts_tunnel = { path = "vendor/ts_tunnel" }
+cpufeatures = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+gotatun = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+h3 = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+h3-quinn = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+boring = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+h2 = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+tun-rs = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+quinn = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+quinn-proto = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+quinn-udp = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+shadowsocks = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+mio = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+tokio = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
+ts_tunnel = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
 
-rustls = { path = "vendor/rustls" }
+rustls = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }
 
 [patch."https://github.com/EasyTier/EasyTier"]
-easytier-proto = { path = "vendor/easytier-proto" }
+easytier-proto = { git = "https://github.com/concord-net/concord", rev = "6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517" }

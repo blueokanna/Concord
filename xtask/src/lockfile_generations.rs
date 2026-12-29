@@ -1,5 +1,5 @@
-//! The vendored gotatun is kept on the RustCrypto and rand releases the workspace uses. `deny.toml` allows duplicate
-//! versions, and cargo-deny reads neither `fuzz/` nor the vendored crates' test lockfiles.
+//! The patched gotatun is kept on the RustCrypto and rand releases the workspace uses. `deny.toml` allows duplicate
+//! versions, and cargo-deny reads neither `fuzz/` nor the patched crates' test lockfiles.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -33,8 +33,7 @@ const EASYTIER: &[(&str, &str)] = &[
 /// a pre-release. Its key type is all that crosses into Concord's code.
 const CRYPTO_BOX: &[(&str, &str)] = &[("aead", "0.5."), ("cipher", "0.4.")];
 
-fn check(lockfile: &str, allowed_besides: &[(&str, &str)]) {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+fn check(root: &Path, lockfile: &str, allowed_besides: &[(&str, &str)]) {
     let text = std::fs::read_to_string(root.join(lockfile)).unwrap();
     let lock: toml_edit::DocumentMut = text.parse().unwrap();
     let mut versions: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
@@ -65,12 +64,20 @@ fn check(lockfile: &str, allowed_besides: &[(&str, &str)]) {
 
 #[test]
 fn the_workspace_lockfile_has_one_generation() {
-    check("Cargo.lock", &[EASYTIER, CRYPTO_BOX].concat());
+    check(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("..").as_path(),
+        "Cargo.lock",
+        &[EASYTIER, CRYPTO_BOX].concat(),
+    );
 }
 
 #[test]
 fn the_fuzz_lockfile_has_one_generation() {
-    check("fuzz/Cargo.lock", EASYTIER);
+    check(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("..").as_path(),
+        "fuzz/Cargo.lock",
+        EASYTIER,
+    );
 }
 
 #[test]
@@ -78,6 +85,7 @@ fn the_gotatun_test_lockfile_has_one_generation_outside_daita() {
     // The lockfile resolves gotatun's optional `daita` feature: maybenot 2.2 takes rand 0.9 and, through sha256,
     // digest 0.10.
     check(
+        &crate::patch_cargo::checkout().unwrap(),
         "vendor/test-locks/gotatun/Cargo.lock",
         &[("digest", "0.10."), ("rand", "0.9."), ("rand_core", "0.9.")],
     );

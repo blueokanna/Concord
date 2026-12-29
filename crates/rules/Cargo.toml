@@ -13,7 +13,7 @@ doctest = false
 
 [dependencies]
 concord-common = { workspace = true, features = ["zstd"] }
-concord-config = { workspace = true }
+concord-config = { path = "../config", default-features = false }
 regex = { workspace = true }
 regex-syntax = { workspace = true }
 fancy-regex = { workspace = true }

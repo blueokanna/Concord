@@ -97,4 +97,4 @@ deny = ["dnssec-aws-lc-rs", "dnssec-ring"]
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-allow-git = ["https://github.com/EasyTier/EasyTier"]
+allow-git = ["https://github.com/EasyTier/EasyTier", "https://github.com/concord-net/concord"]

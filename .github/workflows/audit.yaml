@@ -29,7 +29,7 @@ jobs:
     name: Advisories
     if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-latest
-    # The vendored-crate check builds xtask first.
+    # The patched-crate check builds xtask first.
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -46,5 +46,5 @@ jobs:
       - name: Check advisories
         run: cargo deny check advisories
 
-      - name: Check the vendored crates against advisories
-        run: cargo run --locked -p xtask -- check-vendor-advisories
+      - name: Check the patched crates against advisories
+        run: cargo run --locked -p xtask -- check-patch-advisories

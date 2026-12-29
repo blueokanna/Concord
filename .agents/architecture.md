@@ -25,6 +25,7 @@ The exact edges are in `xtask/src/layers.rs`. From the bottom up:
 
 | Layer | Crates | Role |
 |---|---|---|
+| Primitives | `kernel` | `no_std` with `alloc`, without external dependencies. Address parsing, domain matching, IP ranges, HTTP and TLS framing, QUIC integers, flow-control limits and byte quotas |
 | Base | `common` | Addresses, flow metadata, `Stream`, `Outbound`, `PacketSession`, events, errors, and the injected traits (`FlowHandler`, `SocketFactory`, `HostResolver`, `NodeDialer`, `EventSink`, `intercept`) |
 | Pure | `config`, `compose`, `rules` | Profile parsing and validation; making a profile from a source, a script and a patch, for a host that brings its own files; the rule compiler and route program. No tokio |
 | OS | `platform` | The `Platform` trait a host implements (`protect`, process lookup, default interface) and native system calls (sockopts, splice, tproxy, rlimits, owned mmap buffers) |

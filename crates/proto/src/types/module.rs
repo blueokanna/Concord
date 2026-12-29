@@ -1,6 +1,5 @@
 use std::collections::BTreeMap;
 
-use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::{MitmIssue, MitmLineEntry};
@@ -174,7 +173,8 @@ dto! {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub enum MitmModuleFormat {
     #[default]
@@ -184,7 +184,8 @@ pub enum MitmModuleFormat {
     Stash,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(tag = "reason", rename_all = "camelCase")]
 pub enum MitmModuleOff {
     /// `#!requirement` does not hold.
@@ -193,7 +194,8 @@ pub enum MitmModuleOff {
     RequirementUnreadable,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum MitmArgumentKind {
     Text,
@@ -204,7 +206,8 @@ pub enum MitmArgumentKind {
     },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub enum MitmResourceKind {
     Script,
@@ -215,14 +218,16 @@ pub enum MitmResourceKind {
 /// A built-in policy (`DIRECT`, `REJECT`, `REJECT-DROP`, `REJECT-NO-DROP`,
 /// `REJECT-TINYGIF`, `REJECT-DICT`, `REJECT-ARRAY`, `REJECT-200`), or a name the host maps to
 /// one of its outbounds.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum MitmModulePolicy {
     Builtin(String),
     Named(String),
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum MitmRuleSetSource {
     /// Downloaded every `interval` seconds, 0 for never; absent, the host's default.
@@ -240,7 +245,8 @@ pub enum MitmRuleSetSource {
 }
 
 /// Why a line takes no effect; a host shows each in its own words.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum MitmIgnoreReason {
     /// A section no format has, or one Concord does not read.

@@ -1,16 +1,16 @@
-//! `xtask test-h2`: runs vendored `h2`'s unit and doc tests plus the upstream `h2 v0.4.20`
+//! `xtask test-h2`: runs patched `h2`'s unit and doc tests plus the upstream `h2 v0.4.20`
 //! integration suite (`vendor/h2-tests/`) in both stock and `handshake_split` client modes,
-//! skipping only the cases documented in `vendor/PATCHES.md` where Concord intentionally diverges
+//! skipping only the cases documented in `.agents/PATCHES.md` where Concord intentionally diverges
 //! or where crates.io omits `fixtures/hpack/`.
 
 use std::ffi::OsStr;
 use std::path::Path;
 
-use crate::vendor_cargo::{TempCopy, push_skips, run_cargo};
+use crate::patch_cargo::{TempCopy, push_skips, run_cargo};
 
 const H2_UNIT_LOCK: &str = "vendor/h2-tests/h2-unit.Cargo.lock";
 const SUITE_MANIFEST: &str = "vendor/h2-tests/Cargo.toml";
-const VENDOR_PATCH_ARGS: &[&str] = &[
+const PATCH_ARGS: &[&str] = &[
     "--config",
     r#"patch.crates-io.tokio.path="vendor/tokio""#,
     "--config",
@@ -72,7 +72,7 @@ const SPLIT_MOCK_ORDER_SKIPS: &[&str] = &[
 ];
 
 pub fn run() -> Result<(), String> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let root = crate::patch_cargo::checkout()?;
     let h2 = TempCopy::new(&root, "h2", &[], H2_UNIT_LOCK)?;
     run_h2_unit_tests(&root, &h2)?;
     run_h2_doc_tests(&root, &h2)?;
@@ -105,7 +105,7 @@ fn cargo_args<'a>(manifest: &'a Path, kind: &'a str) -> Vec<&'a OsStr> {
         .map(OsStr::new)
         .to_vec();
     args.extend([manifest.as_os_str(), OsStr::new(kind)]);
-    args.extend(VENDOR_PATCH_ARGS.iter().map(OsStr::new));
+    args.extend(PATCH_ARGS.iter().map(OsStr::new));
     args
 }
 
@@ -178,7 +178,7 @@ mod tests {
 
     #[test]
     fn h2_test_manifests_targets_and_skips_are_valid() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let root = crate::patch_cargo::checkout().unwrap();
         assert!(root.join("vendor/h2/Cargo.toml").is_file());
         assert!(root.join(H2_UNIT_LOCK).is_file());
         assert!(root.join(SUITE_MANIFEST).is_file());

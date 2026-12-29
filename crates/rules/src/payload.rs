@@ -101,6 +101,13 @@ fn logic(children: &[Cond], separator: &str) -> String {
 /// What `Payload()` returns for a top-level rule.
 pub(crate) fn rule_payload(def: &RuleDef) -> Cow<'_, str> {
     match &def.cond {
+        Cond::Domain(p)
+        | Cond::DomainSuffix(p)
+        | Cond::DomainKeyword(p)
+        | Cond::DomainWildcard(p)
+        | Cond::DomainRegex(p)
+        | Cond::ProcessNameRegex(p)
+        | Cond::ProcessPathRegex(p) => Cow::Borrowed(p),
         Cond::GeoIp(_) | Cond::SrcGeoIp(_) => raw_payload(&def.text).to_lowercase().into(),
         Cond::InType(_) => raw_payload(&def.text).to_uppercase().into(),
         Cond::IpCidr(c) | Cond::IpCidr6(c) | Cond::SrcIpCidr(c) => c.to_string().into(),
@@ -110,13 +117,6 @@ pub(crate) fn rule_payload(def: &RuleDef) -> Cow<'_, str> {
         | Cond::And(_)
         | Cond::Or(_)
         | Cond::Not(_)
-        | Cond::Domain(_)
-        | Cond::DomainSuffix(_)
-        | Cond::DomainKeyword(_)
-        | Cond::DomainWildcard(_)
-        | Cond::DomainRegex(_)
-        | Cond::ProcessNameRegex(_)
-        | Cond::ProcessPathRegex(_)
         | Cond::Match => cond_payload(&def.cond).into(),
         _ => Some(raw_payload(&def.text))
             .filter(|raw| !raw.is_empty())

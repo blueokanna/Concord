@@ -21,6 +21,7 @@ fuzzing = ["io", "tokio/test-util"]
 zstd = ["dep:ruzstd"]
 
 [dependencies]
+concord-kernel = { workspace = true }
 compact_str = { workspace = true }
 base64 = { workspace = true, optional = true }
 bytes = { workspace = true, optional = true }

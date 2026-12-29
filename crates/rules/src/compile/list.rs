@@ -216,7 +216,7 @@ impl ListBuilder {
         match run.class {
             Class::Domain(extended) => {
                 cx.demands.domain = true;
-                let built = DomainRun::build(start, end, extended, run.domains);
+                let built = DomainRun::build(start, end, extended, run.domains, &self.table);
                 self.domain_runs.push(built);
                 self.ops.push(Op::Domain(self.domain_runs.len() as u32 - 1));
             }

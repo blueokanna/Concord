@@ -7,7 +7,7 @@ mod config_doc_tests;
 pub mod congestion;
 pub mod crypt;
 pub mod dns;
-pub mod domain;
+pub use concord_common::domain_pattern as domain;
 pub mod error;
 pub mod filter;
 pub mod general;

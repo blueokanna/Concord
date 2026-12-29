@@ -1,9 +1,6 @@
 use std::borrow::Cow;
-use std::io::BufReader;
 
-use age::armor::ArmoredReader;
-use age::{Decryptor, Identity, IdentityFile};
-use concord_common::budget::{BudgetExceeded, read_to_vec_bounded};
+use concord_common::budget::BudgetExceeded;
 
 use crate::error::{ConfigError, Result};
 
@@ -13,30 +10,17 @@ pub fn is_armored(data: &[u8]) -> bool {
     data.starts_with(ARMOR_HEADER.as_bytes())
 }
 
-fn identities(secret_keys: &[&str]) -> Result<Vec<Box<dyn Identity + Send + Sync>>> {
-    let mut out = Vec::new();
-    for key in secret_keys {
-        if key.lines().any(|line| {
-            line.trim()
-                .to_ascii_uppercase()
-                .starts_with("AGE-SECRET-KEY-PQ-")
-        }) {
-            return Err(ConfigError::new(
-                "post-quantum (AGE-SECRET-KEY-PQ-1) keys are not supported by this core",
-            ));
-        }
-        let file = IdentityFile::from_buffer(BufReader::new(key.as_bytes()))
-            .map_err(|err| ConfigError::new(err.to_string()))?;
-        let parsed = file
-            .into_identities()
-            .map_err(|err| ConfigError::new(err.to_string()))?;
-        out.extend(parsed);
-    }
-    Ok(out)
+#[cfg(feature = "age")]
+pub use armored::verify_secret_key;
+
+#[cfg(not(feature = "age"))]
+fn disabled() -> ConfigError {
+    ConfigError::new("age support is disabled in this build")
 }
 
-pub fn verify_secret_key(secret_key: &str) -> Result<()> {
-    identities(&[secret_key]).map(|_| ())
+#[cfg(not(feature = "age"))]
+pub fn verify_secret_key(_secret_key: &str) -> Result<()> {
+    Err(disabled())
 }
 
 pub fn decrypt_bytes_bounded<'a>(
@@ -44,6 +28,10 @@ pub fn decrypt_bytes_bounded<'a>(
     secret_keys: &[&str],
     limit: u64,
 ) -> Result<Cow<'a, [u8]>> {
+    #[cfg(not(feature = "age"))]
+    if !secret_keys.is_empty() {
+        return Err(disabled());
+    }
     if !is_armored(data) {
         let len = u64::try_from(data.len()).unwrap_or(u64::MAX);
         if len > limit {
@@ -55,24 +43,69 @@ pub fn decrypt_bytes_bounded<'a>(
         }
         return Ok(Cow::Borrowed(data));
     }
-    let identities = identities(secret_keys)?;
-    let decryptor = Decryptor::new_buffered(ArmoredReader::new(data))
-        .map_err(|err| ConfigError::new(err.to_string()))?;
-    let reader = decryptor
-        .decrypt(
-            identities
-                .iter()
-                .map(|identity| identity.as_ref() as &dyn Identity),
-        )
-        .map_err(|err| ConfigError::new(err.to_string()))?;
-    let plain = read_to_vec_bounded(reader, limit).map_err(|err| {
-        if let Some(exceeded) = BudgetExceeded::from_io(&err) {
-            ConfigError::from_source(exceeded)
-        } else {
-            ConfigError::from_source(err)
+    #[cfg(feature = "age")]
+    {
+        armored::decrypt(data, secret_keys, limit).map(Cow::Owned)
+    }
+    #[cfg(not(feature = "age"))]
+    Err(disabled())
+}
+
+#[cfg(feature = "age")]
+mod armored {
+    use std::io::BufReader;
+
+    use age::armor::ArmoredReader;
+    use age::{Decryptor, Identity, IdentityFile};
+    use concord_common::budget::read_to_vec_bounded;
+
+    use super::{BudgetExceeded, ConfigError, Result};
+
+    fn identities(secret_keys: &[&str]) -> Result<Vec<Box<dyn Identity + Send + Sync>>> {
+        let mut out = Vec::new();
+        for key in secret_keys {
+            if key.lines().any(|line| {
+                line.trim()
+                    .to_ascii_uppercase()
+                    .starts_with("AGE-SECRET-KEY-PQ-")
+            }) {
+                return Err(ConfigError::new(
+                    "post-quantum (AGE-SECRET-KEY-PQ-1) keys are not supported by this core",
+                ));
+            }
+            let file = IdentityFile::from_buffer(BufReader::new(key.as_bytes()))
+                .map_err(|err| ConfigError::new(err.to_string()))?;
+            let parsed = file
+                .into_identities()
+                .map_err(|err| ConfigError::new(err.to_string()))?;
+            out.extend(parsed);
         }
-    })?;
-    Ok(Cow::Owned(plain))
+        Ok(out)
+    }
+
+    pub fn verify_secret_key(secret_key: &str) -> Result<()> {
+        identities(&[secret_key]).map(|_| ())
+    }
+
+    pub(super) fn decrypt(data: &[u8], secret_keys: &[&str], limit: u64) -> Result<Vec<u8>> {
+        let identities = identities(secret_keys)?;
+        let decryptor = Decryptor::new_buffered(ArmoredReader::new(data))
+            .map_err(|err| ConfigError::new(err.to_string()))?;
+        let reader = decryptor
+            .decrypt(
+                identities
+                    .iter()
+                    .map(|identity| identity.as_ref() as &dyn Identity),
+            )
+            .map_err(|err| ConfigError::new(err.to_string()))?;
+        read_to_vec_bounded(reader, limit).map_err(|err| {
+            if let Some(exceeded) = BudgetExceeded::from_io(&err) {
+                ConfigError::from_source(exceeded)
+            } else {
+                ConfigError::from_source(err)
+            }
+        })
+    }
 }
 
 /// For a profile, the user's own file, which has no size limit; a downloaded resource takes
@@ -90,7 +123,24 @@ pub fn decrypt_config_bounded<'a>(
         .map_err(|err| err.prefixed("decrypt config error: "))
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "age")))]
+mod plain_tests {
+    use super::*;
+
+    #[test]
+    fn a_plain_only_build_rejects_encrypted_data_and_secret_keys() {
+        assert!(verify_secret_key("key").is_err());
+        assert!(decrypt_config(b"mode: rule", &["key"]).is_err());
+        assert!(decrypt_config(ARMOR_HEADER.as_bytes(), &[]).is_err());
+        assert!(matches!(
+            decrypt_bytes_bounded(b"ok", &[], 2),
+            Ok(Cow::Borrowed(_))
+        ));
+        assert!(decrypt_bytes_bounded(b"too long", &[], 2).is_err());
+    }
+}
+
+#[cfg(all(test, feature = "age"))]
 #[allow(
     deprecated,
     reason = "the tests encrypt to X25519, which age deprecates"

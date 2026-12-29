@@ -34,7 +34,7 @@ use crate::util::lock;
 
 const PUBLIC_NAME: &str = "ech.com";
 const INNER_NAME: &str = "inner.test";
-static LIST: &[u8] = include_bytes!("../../../../vendor/boring/test/echconfiglist");
+use concord_test_support::ech::ECHCONFIGLIST as LIST;
 
 fn list(config_id: u8) -> Vec<u8> {
     let mut list = LIST.to_vec();

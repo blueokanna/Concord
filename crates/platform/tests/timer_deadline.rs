@@ -1,4 +1,4 @@
-//! The vendored tokio fires a timer once the clock reaches its deadline, and on Linux except OHOS the vendored mio waits for
+//! The patched tokio fires a timer once the clock reaches its deadline, and on Linux except OHOS the patched mio waits for
 //! less than a millisecond, so a wait ends just after its deadline instead of on the millisecond after it.
 
 use std::time::Duration;

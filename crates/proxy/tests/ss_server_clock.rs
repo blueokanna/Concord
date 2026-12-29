@@ -3,7 +3,7 @@
     clippy::disallowed_methods,
     reason = "the test talks to a loopback listener directly"
 )]
-//! A Shadowsocks 2022 server reads timestamps on the engine's clock. The vendored crate's
+//! A Shadowsocks 2022 server reads timestamps on the engine's clock. The patched crate's
 //! clock is process-wide and its TCP client stamps with it too (its UDP relay keeps the system
 //! clock), so this runs in a binary of its own and seals every request before a server installs
 //! a clock.

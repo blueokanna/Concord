@@ -114,7 +114,7 @@ pub(crate) fn build_ssl_ech_keys(pem_bytes: &[u8]) -> Result<SslEchKeys, EchKeyE
         if entry.kem_id != KEM_X25519_HKDF_SHA256 {
             return Err(EchKeyError::UnsupportedKem(entry.kem_id));
         }
-        // vendor/boring 5.4.0 names its EVP_hpke_x25519_hkdf_sha256 wrapper `dhkem_p256_sha256`.
+        // boring 5.4.0 names its EVP_hpke_x25519_hkdf_sha256 wrapper `dhkem_p256_sha256`.
         let key = HpkeKey::dhkem_p256_sha256(&entry.private_key)?;
         builder.add_key(true, &entry.config, key)?;
     }

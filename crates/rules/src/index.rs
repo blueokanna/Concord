@@ -1,4 +1,4 @@
-//! Open-addressing multimap from a 64-bit key to ascending rule indices.
+//! Bucketed multimap from a domain fingerprint or IPv4 network to ascending rule indices.
 
 pub(crate) fn mix(mut x: u64) -> u64 {
     x ^= x >> 32;
@@ -23,12 +23,12 @@ impl SuffixHash {
         self.0 = (self.0 ^ u64::from(byte)).wrapping_mul(FNV_PRIME);
     }
 
-    pub(crate) fn finish(self) -> u64 {
-        mix(self.0)
+    pub(crate) fn finish(self) -> u32 {
+        mix(self.0) as u32
     }
 }
 
-pub(crate) fn hash_key(text: &str) -> u64 {
+pub(crate) fn hash_key(text: &str) -> u32 {
     let mut hash = SuffixHash::new();
     for byte in text.bytes().rev() {
         hash.push(byte);
@@ -38,90 +38,94 @@ pub(crate) fn hash_key(text: &str) -> u64 {
 
 #[derive(Default)]
 pub(crate) struct HashIdx {
-    keys: Box<[u64]>,
-    idx: Box<[u32]>,
-    slots: Box<[u32]>,
+    starts: Box<[u32]>,
+    entries: Box<[(u32, u32)]>,
 }
 
 impl HashIdx {
-    pub(crate) fn build(mut entries: Vec<(u64, u32)>) -> Self {
-        if entries.is_empty() {
-            return HashIdx::default();
+    fn bucket(key: u32, count: usize) -> usize {
+        (((mix(u64::from(key)) >> 32) * count as u64) >> 32) as usize
+    }
+
+    pub(crate) fn build(entries: Vec<(u32, u32)>) -> Self {
+        let count = entries.len();
+        debug_assert!(u32::try_from(count).is_ok());
+        if count == 0 {
+            return Self::default();
         }
-        entries.sort_unstable();
-        let keys: Box<[u64]> = entries.iter().map(|e| e.0).collect();
-        let idx: Box<[u32]> = entries.iter().map(|e| e.1).collect();
-        drop(entries);
-        let groups = keys.windows(2).filter(|w| w.first() != w.get(1)).count() + 1;
-        let size = (groups * 2).next_power_of_two().max(4);
-        let mask = size - 1;
-        let mut slots = vec![0u32; size];
-        let mut pos = 0usize;
-        while let Some(&key) = keys.get(pos) {
-            let mut slot = (mix(key) as usize) & mask;
-            loop {
-                match slots.get_mut(slot) {
-                    Some(cell) if *cell == 0 => {
-                        *cell = (pos + 1) as u32;
-                        break;
-                    }
-                    _ => slot = (slot + 1) & mask,
+        let mut starts = vec![0u32; count];
+        for &(key, _) in &entries {
+            if let Some(size) = starts.get_mut(Self::bucket(key, count)) {
+                *size += 1;
+            }
+        }
+        let mut end = 0;
+        for size in &mut starts {
+            end += *size;
+            *size = end;
+        }
+        let mut packed = vec![(0, 0); count];
+        for entry in entries.into_iter().rev() {
+            if let Some(at) = starts.get_mut(Self::bucket(entry.0, count)) {
+                *at -= 1;
+                if let Some(pair) = packed.get_mut(*at as usize) {
+                    *pair = entry;
                 }
             }
-            while keys.get(pos) == Some(&key) {
-                pos += 1;
+        }
+        // Equal keys must stay in rule order, including when the caller supplied unordered entries.
+        for (at, &start) in starts.iter().enumerate() {
+            let stop = starts.get(at + 1).map_or(count, |&i| i as usize);
+            if stop > start as usize + 1
+                && let Some(bucket) = packed.get_mut(start as usize..stop)
+            {
+                bucket.sort_unstable();
             }
         }
-        HashIdx {
-            keys,
-            idx,
-            slots: slots.into_boxed_slice(),
+        Self {
+            starts: starts.into_boxed_slice(),
+            entries: packed.into_boxed_slice(),
         }
     }
 
     pub(crate) fn is_empty(&self) -> bool {
-        self.keys.is_empty()
+        self.entries.is_empty()
     }
 
     pub(crate) fn heap_bytes(&self) -> usize {
-        self.keys.len() * 8 + self.idx.len() * 4 + self.slots.len() * 4
+        size_of_val(&*self.starts) + size_of_val(&*self.entries)
     }
 
-    fn group(&self, key: u64) -> Option<(usize, usize)> {
-        if self.slots.is_empty() {
-            return None;
-        }
-        let mask = self.slots.len() - 1;
-        let mut slot = (mix(key) as usize) & mask;
-        loop {
-            let at = *self.slots.get(slot)?;
-            if at == 0 {
-                return None;
-            }
-            let start = (at - 1) as usize;
-            if *self.keys.get(start)? == key {
-                let mut end = start + 1;
-                while self.keys.get(end) == Some(&key) {
-                    end += 1;
-                }
-                return Some((start, end));
-            }
-            slot = (slot + 1) & mask;
-        }
-    }
-
-    /// Smallest rule index at or after `from` stored under `key` for which
-    /// `verify` holds.
+    #[inline]
     pub(crate) fn first_from(
         &self,
-        key: u64,
+        key: u32,
         from: u32,
         mut verify: impl FnMut(u32) -> bool,
     ) -> Option<u32> {
-        let (start, end) = self.group(key)?;
-        let group = self.idx.get(start..end)?;
-        let first = group.partition_point(|&i| i < from);
-        group.get(first..)?.iter().copied().find(|&i| verify(i))
+        let at = Self::bucket(key, self.starts.len());
+        let start = *self.starts.get(at)? as usize;
+        let end = self
+            .starts
+            .get(at + 1)
+            .map_or(self.entries.len(), |&i| i as usize);
+        let bucket = self.entries.get(start..end)?;
+        if bucket.is_empty() {
+            return None;
+        }
+        if let &[(found, idx)] = bucket {
+            return (key == found && idx >= from && verify(idx)).then_some(idx);
+        }
+        let first = bucket.partition_point(|&entry| entry < (key, from));
+        for &(found, idx) in bucket.get(first..)? {
+            if found != key {
+                break;
+            }
+            if verify(idx) {
+                return Some(idx);
+            }
+        }
+        None
     }
 }
 
@@ -141,11 +145,11 @@ mod tests {
     }
 
     #[test]
-    fn colliding_slots_probe_on() {
-        let entries: Vec<(u64, u32)> = (0..1000u64).map(|k| (k * 4096, k as u32)).collect();
+    fn colliding_buckets_preserve_the_exact_key() {
+        let entries: Vec<(u32, u32)> = (0..1000u32).map(|k| (k * 4096, k)).collect();
         let index = HashIdx::build(entries);
-        for k in 0..1000u64 {
-            assert_eq!(index.first_from(k * 4096, 0, |_| true), Some(k as u32));
+        for k in 0..1000u32 {
+            assert_eq!(index.first_from(k * 4096, 0, |_| true), Some(k));
         }
         assert_eq!(index.first_from(1, 0, |_| true), None);
     }

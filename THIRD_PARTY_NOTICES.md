@@ -71,20 +71,20 @@ Dependencies that need a note:
   the `wintun.h` API, which is all tun-rs does; the licence text has to ship with the core.
 - **Tailscale's Rust crates** (`ts_capabilityversion`, `ts_control_noise`, `ts_keys`, `ts_noise`, `ts_packet`,
   `ts_time`, `ts_tunnel` and `ts_util` 0.8.1, from https://github.com/tailscale/tailscale-rs): BSD-3-Clause, Copyright
-  (c) 2026 Tailscale Inc & contributors. The crates.io packages carry no licence file; `vendor/ts_tunnel` holds the
+  (c) 2026 Tailscale Inc & contributors. The crates.io packages carry no licence file; the pinned `ts_tunnel` source holds the
   repository's `LICENSE` and its patent grant, `PATENTS`.
 - **EasyTier**: the core links `easytier-core` and `easytier-proto` from https://github.com/EasyTier/EasyTier at
   `2abb1676b475947e46c527b57acc5f296cb48482`, LGPL-3.0, Copyright (c) the EasyTier authors. `easytier-proto` is built
-  from the changed copy in `vendor/easytier-proto/`, described in `vendor/PATCHES.md`.
+  from the pinned `easytier-proto` package, described in `.agents/PATCHES.md`.
 - **`assets/ca-certificates.crt`** is embedded into the core as the CA bundle. The file in this repository is empty;
   CI fills it before building (Concord's `Check` job, and FlClash's build jobs for the copy they check out). If it is
   filled from Mozilla's root store, that data is MPL-2.0.
 
-## Vendored crates
+## Patched crates
 
-These crates.io releases are copied into `vendor/` with changes and replace the registry copies through
+Cargo fetches the following patched releases at the Git revision pinned by
 `[patch.crates-io]` in `Cargo.toml`. Each directory keeps the crate's own licence files, each source change carries a
-`Concord:` comment, and `vendor/PATCHES.md` describes every change.
+`Concord:` comment, and `.agents/PATCHES.md` describes every change.
 
 | Crate | Version | Licence |
 |---|---|---|
@@ -99,9 +99,9 @@ These crates.io releases are copied into `vendor/` with changes and replace the 
 | ts_tunnel | 0.8.1 | BSD-3-Clause |
 | tun-rs | 2.8.16 | Apache-2.0 |
 
-`vendor/h2-tests/` copies `tests/h2-support` and `tests/h2-tests` from `hyperium/h2` tag `v0.4.20`
-(MIT, Copyright (c) 2017 h2 authors; full text in `vendor/h2-tests/LICENSE`) to run the upstream
-integration suite against `vendor/h2`.
+The pinned h2 integration suite copies `tests/h2-support` and `tests/h2-tests` from `hyperium/h2` tag `v0.4.20`
+(MIT, Copyright (c) 2017 h2 authors; full text in its `h2-tests/LICENSE`) to run the upstream
+integration suite against the patched `h2`.
 
 ## Licence texts
 

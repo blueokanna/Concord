@@ -404,9 +404,11 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     /// A codec whose padding the test picks.
     struct Padded(SsUdp, usize);
 
+    #[cfg(unix)]
     impl Encoder for Padded {
         fn headroom(&self) -> usize {
             self.0.headroom()
@@ -435,12 +437,14 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     impl Opener for Padded {
         fn open(&self, pkt: &mut PacketBuf) -> io::Result<Address> {
             self.0.open(pkt)
         }
     }
 
+    #[cfg(unix)]
     /// What shadowsocks-crypto reads from a client packet.
     fn opened_by_vendor(kind: CipherKind, ipsk: Option<&[u8]>, wire: &[u8]) -> (Address, Vec<u8>) {
         use shadowsocks::config::{ServerType, ServerUser, ServerUserManager};

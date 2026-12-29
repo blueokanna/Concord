@@ -1,0 +1,15 @@
+[package]
+name = "concord-kernel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Network matching and wire primitives for Concord"
+repository.workspace = true
+
+[lib]
+doctest = false
+
+[lints]
+workspace = true

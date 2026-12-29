@@ -13,7 +13,7 @@ Read the part your change touches, not every file:
 | How state is cached, watched, owned or retried; a size, timer, queue, buffer or limit | Structure And Tuning, Tunables in [rules.md](.agents/rules.md) |
 | The API or what a host does | Boundary With The Host in [project.md](.agents/project.md) |
 | Building, the full gate, benchmarks, disk, releases | the matching section of [commands.md](.agents/commands.md) |
-| `vendor/` | Vendored Crates in [rules.md](.agents/rules.md) |
+| `[patch]` | Patched Crates in [rules.md](.agents/rules.md) |
 | Committing | Commits in [rules.md](.agents/rules.md) |
 
 Also on demand:
@@ -29,7 +29,7 @@ Also on demand:
   signatures, and the test that holds each item.
 - [.agents/benchmarking.md](.agents/benchmarking.md): running `concord-bench` and reading its report.
 - [docs/compatibility.md](docs/compatibility.md): user-facing differences from mihomo; keep it current with scope.
-- [vendor/PATCHES.md](vendor/PATCHES.md): what the vendored crates change against their releases.
+- [.agents/PATCHES.md](.agents/PATCHES.md): what the patched crates change against their releases.
 
 `README.md` and `docs/` (`usage.md`, `compatibility.md`, `performance.md`) are public
 and describe the product only: features, platforms, building and running, compatibility, and the published benchmark

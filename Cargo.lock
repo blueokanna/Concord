@@ -677,6 +677,7 @@ dependencies = [
 [[package]]
 name = "boring"
 version = "5.4.0"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "bitflags 2.13.2",
  "boring-sys",
@@ -1040,6 +1041,7 @@ dependencies = [
  "base64 0.23.1",
  "bytes",
  "compact_str",
+ "concord-kernel",
  "concord-test-support",
  "futures-util",
  "hyper",
@@ -1383,6 +1385,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "concord-kernel"
+version = "0.1.1"
+
+[[package]]
 name = "concord-mesh"
 version = "0.1.1"
 dependencies = [
@@ -1391,12 +1397,10 @@ dependencies = [
  "concord-common",
  "concord-config",
  "concord-net",
- "concord-netstack",
  "concord-platform",
  "concord-proxy",
  "concord-tailscale",
  "concord-tls",
- "gotatun",
  "hickory-proto 0.26.3",
  "serde_json",
  "tempfile",
@@ -1537,7 +1541,6 @@ dependencies = [
  "thiserror 2.0.21",
  "tikv-jemalloc-sys",
  "tokio",
- "tokio-util",
  "tracing",
  "windows-sys 0.61.2",
 ]
@@ -1639,7 +1642,6 @@ dependencies = [
  "quinn",
  "quinn-proto",
  "rand 0.10.3",
- "rand_pcg",
  "rcgen",
  "rustls",
  "sha2 0.11.1",
@@ -1958,6 +1960,7 @@ dependencies = [
 [[package]]
 name = "cpufeatures"
 version = "0.3.1"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "libc",
 ]
@@ -2424,6 +2427,7 @@ dependencies = [
 [[package]]
 name = "easytier-proto"
 version = "2.7.0"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3052,6 +3056,7 @@ checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 [[package]]
 name = "gotatun"
 version = "0.10.2"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "aead 0.6.1",
  "aws-lc-rs",
@@ -3131,6 +3136,7 @@ dependencies = [
 [[package]]
 name = "h2"
 version = "0.4.20"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "atomic-waker",
  "bytes",
@@ -3148,6 +3154,7 @@ dependencies = [
 [[package]]
 name = "h3"
 version = "0.0.8"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "bytes",
  "fastrand",
@@ -3160,6 +3167,7 @@ dependencies = [
 [[package]]
 name = "h3-quinn"
 version = "0.0.10"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "bytes",
  "futures",
@@ -4231,6 +4239,7 @@ dependencies = [
 [[package]]
 name = "mio"
 version = "1.2.4"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "libc",
  "wasi",
@@ -5077,6 +5086,7 @@ dependencies = [
 [[package]]
 name = "quinn"
 version = "0.11.12"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "bytes",
  "cfg_aliases",
@@ -5097,6 +5107,7 @@ dependencies = [
 [[package]]
 name = "quinn-proto"
 version = "0.11.19"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "aws-lc-rs",
  "bytes",
@@ -5118,6 +5129,7 @@ dependencies = [
 [[package]]
 name = "quinn-udp"
 version = "0.5.16"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "cfg_aliases",
  "libc",
@@ -5630,6 +5642,7 @@ dependencies = [
 [[package]]
 name = "rustls"
 version = "0.23.46"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "aws-lc-rs",
  "log",
@@ -5999,6 +6012,7 @@ dependencies = [
 [[package]]
 name = "shadowsocks"
 version = "1.25.0"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "aes",
  "arc-swap",
@@ -6534,6 +6548,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 [[package]]
 name = "tokio"
 version = "1.54.1"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "bytes",
  "libc",
@@ -6842,6 +6857,7 @@ checksum = "8e8e726f8d7266776b5be6a6127d20168c4dac9772dbb0533367046edd77c1bc"
 [[package]]
 name = "ts_tunnel"
 version = "0.8.1"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "aead 0.6.1",
  "aws-lc-rs",
@@ -6870,6 +6886,7 @@ dependencies = [
 [[package]]
 name = "tun-rs"
 version = "2.8.16"
+source = "git+https://github.com/concord-net/concord?rev=6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517#6c554b4ef528eab5ab246ccfeb2dd3ad6b50b517"
 dependencies = [
  "ahash 0.8.12",
  "blocking",

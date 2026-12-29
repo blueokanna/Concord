@@ -3,7 +3,7 @@ use crate::options::TunOptions;
 use crate::route::Family;
 
 /// tun-rs answers from wintun's rings without drawing on Tokio's cooperative budget, which only
-/// its wait on an empty read ring does (`vendor/tun-rs/src/async_device/windows/mod.rs`,
+/// its wait on an empty read ring does (`tun-rs/src/async_device/windows/mod.rs`,
 /// `poll_recv`, `poll_send`). The driver ends a busy pass on that budget, so each call draws one
 /// unit, as Tokio's own I/O does.
 impl Device for TunDevice {
@@ -76,7 +76,7 @@ pub(super) fn wintun_path(options: &TunOptions) -> io::Result<String> {
 }
 
 /// Adds the IPv4 prefixes after the first through IP Helper, as tun-rs does for IPv6
-/// (`vendor/tun-rs/src/platform/windows/ffi.rs`, `add_address`); tun-rs reaches it for IPv4
+/// (`tun-rs/src/platform/windows/ffi.rs`, `add_address`); tun-rs reaches it for IPv4
 /// only through its `address-management` feature.
 pub(super) fn add_ipv4_addresses(
     index: u32,

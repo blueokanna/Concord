@@ -108,14 +108,16 @@ impl DomainSet {
         }
         keys.sort_unstable();
         keys.dedup();
+        let count = u32::try_from(keys.len()).ok()?;
         let mut set = DomainSet::default();
         let mut l_idx = 0usize;
         let mut node_id = 0usize;
-        let mut queue: Vec<(usize, usize)> = vec![(0, keys.len())];
-        let mut next: Vec<(usize, usize)> = Vec::new();
+        let mut queue = vec![(0u32, count)];
+        let mut next = Vec::new();
         let mut col = 0usize;
         while !queue.is_empty() {
-            for &(mut start, end) in &queue {
+            for &(start, end) in &queue {
+                let (mut start, end) = (start as usize, end as usize);
                 if keys.get(start).is_some_and(|k| k.len() == col) {
                     set_bit(&mut set.leaves, node_id, true);
                     start += 1;
@@ -127,9 +129,8 @@ impl DomainSet {
                     while j < end && keys.get(j).and_then(|k| k.get(col)).copied() == byte {
                         j += 1;
                     }
-                    next.push((from, j));
+                    next.push((from as u32, j as u32));
                     set.labels.push(byte.unwrap_or(0));
-                    set_bit(&mut set.label_bitmap, l_idx, false);
                     l_idx += 1;
                 }
                 set_bit(&mut set.label_bitmap, l_idx, true);
@@ -141,6 +142,8 @@ impl DomainSet {
             col += 1;
         }
         u32::try_from(node_id).ok()?;
+        drop((keys, queue, next));
+        set.labels.shrink_to_fit();
         set.index();
         Some(set)
     }
@@ -150,6 +153,9 @@ impl DomainSet {
     fn index(&mut self) {
         self.ranks.clear();
         self.selects.clear();
+        self.ranks.reserve_exact(self.label_bitmap.len() + 1);
+        self.selects
+            .reserve_exact((self.labels.len() + 1).div_ceil(64));
         let mut ones = 0u32;
         self.ranks.push(0);
         for (w, word) in self.label_bitmap.iter().enumerate() {

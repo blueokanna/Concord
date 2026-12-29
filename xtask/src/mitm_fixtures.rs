@@ -1,7 +1,7 @@
 //! Keeps published third-party modules out of the repository. The marks their headers carry fail in
 //! every tracked file, its name included, and in commit messages, and so does a link to a module or
 //! script file, or to a repository's raw file, unless `xtask/mitm-links.txt` lists its prefix.
-//! `vendor/` apart from the project's own `PATCHES.md`, the content of files that are not UTF-8
+//! The content of files that are not UTF-8
 //! (binary data), the CA bundle, and this file and `module_marks.rs`, which spell both out, are not
 //! read.
 //!
@@ -44,9 +44,7 @@ fn is_scoped(path: &str) -> bool {
 }
 
 fn is_read(path: &str) -> bool {
-    path != CA_BUNDLE
-        && !SPELLED_OUT.contains(&path)
-        && (!path.starts_with("vendor/") || path == "vendor/PATCHES.md")
+    path != CA_BUNDLE && !SPELLED_OUT.contains(&path)
 }
 
 fn is_notice(path: &str) -> bool {
@@ -386,7 +384,6 @@ mod tests {
         assert!(is_notice("crates/config/tests/data/modules/LICENSE-x"));
         assert!(is_notice("crates/config/tests/data/modules/SOURCES.md"));
         assert!(is_scoped("crates/config/tests/data/modules/x.sgmodule"));
-        assert!(!is_read("vendor/mitm/x.rs"));
     }
 
     #[test]
@@ -471,8 +468,7 @@ mod tests {
         let paths = [
             "docs/fmz200/a.txt",
             "assets/FMZ200.png",
-            "vendor/PATCHES.md",
-            "vendor/quinn/src/lib.rs",
+            ".agents/PATCHES.md",
             "xtask/src/module_marks.rs",
             CA_BUNDLE,
         ];
@@ -491,7 +487,7 @@ mod tests {
             [
                 "docs/fmz200/a.txt",
                 "assets/FMZ200.png",
-                "vendor/PATCHES.md:1"
+                ".agents/PATCHES.md:1"
             ],
             "{found:?}"
         );

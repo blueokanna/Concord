@@ -4,12 +4,12 @@
     reason = "Tests tokio::net::TcpStream::connect's Windows ConnectEx path directly"
 )]
 
-//! Windows overlapped `ConnectEx` contracts for vendored `mio` + `tokio`.
+//! Windows overlapped `ConnectEx` contracts for patched `mio` + `tokio`.
 //!
 //! A socket is on a completion port only while its `ConnectEx` is unfinished: `connect()` never
 //! associates the socket handle, and a successful `ConnectEx` takes it off again. That is how
 //! these tests tell the two paths apart. The tokens and completion packets are covered by the unit
-//! tests in `vendor/mio/src/sys/windows/connect_ex.rs`.
+//! tests in `mio/src/sys/windows/connect_ex.rs`.
 
 use std::future::Future;
 use std::io;

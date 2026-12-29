@@ -1,9 +1,9 @@
 //! Holds the published tree to what a reader outside the project can use. The docs state the current
 //! rule, choice or number: no commit hash of this repository, no date, and no pointer into the
-//! git-ignored `docs/private/` beyond one line in `AGENTS.md`. No tracked file outside `vendor/` names
+//! git-ignored `docs/private/` beyond one line in `AGENTS.md`. No tracked file names
 //! a home directory or the project's internal coordination (`internal_marks`), and no tracked file that
 //! is not Rust source names a public IPv4 host outside the documentation ranges and the public
-//! resolvers. When `docs/private/public-tree-deny.txt` exists, no tracked file outside `vendor/` uses
+//! resolvers. When `docs/private/public-tree-deny.txt` exists, no tracked file uses
 //! the names it lists either.
 
 use std::net::Ipv4Addr;
@@ -86,10 +86,7 @@ pub(crate) fn check(root: &Path) -> Result<(), String> {
         problems.extend(doc_problems(path, text, &commits));
     }
     for path in tracked(root) {
-        if path.starts_with("vendor/")
-            || path.ends_with("Cargo.lock")
-            || EXEMPT.contains(&path.as_str())
-        {
+        if path.ends_with("Cargo.lock") || EXEMPT.contains(&path.as_str()) {
             continue;
         }
         let Ok(text) = std::fs::read_to_string(root.join(&path)) else {

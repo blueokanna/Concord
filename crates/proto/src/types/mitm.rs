@@ -1,4 +1,3 @@
-use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 dto! {
@@ -136,7 +135,8 @@ dto! {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum MitmIssueKind {
     Syntax,
@@ -153,7 +153,8 @@ pub enum MitmIssueKind {
 /// One per list: `url-rewrite`, `header-rewrite`, `body-rewrite`, `map-local` (also
 /// `request-body-mock`), `script`, `hosts` (`hostname` and
 /// `skip-server-cert-verify-hostname`) and `sources` (`client-source-address`).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum MitmLineView {
     UrlRewrite(MitmUrlRewrite),
@@ -165,7 +166,8 @@ pub enum MitmLineView {
     Sources(MitmSources),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 pub enum MitmUrlAction {
     #[serde(rename = "header")]
     Header,
@@ -221,7 +223,8 @@ impl MitmUrlAction {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub enum MitmHeaderAction {
     HeaderAdd,
@@ -232,7 +235,8 @@ pub enum MitmHeaderAction {
 }
 
 /// A line without `data-type` reads a file.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "kebab-case")]
 pub enum MitmDataType {
     Text,
@@ -241,7 +245,8 @@ pub enum MitmDataType {
     File,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum MitmPhase {
     Request,
@@ -249,7 +254,8 @@ pub enum MitmPhase {
 }
 
 /// Loon's `network-changed` script is an `event` one.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum MitmScriptKind {
     HttpRequest,

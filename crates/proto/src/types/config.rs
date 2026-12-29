@@ -1,13 +1,13 @@
 use std::collections::BTreeMap;
 
-use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::{
     EngineStatus, FindProcessMode, Issue, LogLevel, Network, Picks, ProfileRef, TunnelMode, Warning,
 };
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum RuleNeed {
     Process,
@@ -341,7 +341,8 @@ dto! {
 /// Where `config.apply` takes its profile. Every source but `replay` takes an [`ApplySetup`]
 /// beside its own fields; `replay` takes only what it names, as it applies what the last apply
 /// saved.
-#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ApplySource {
     /// A file that is the whole profile, inside the home directory for a core running elevated.
@@ -368,9 +369,8 @@ pub enum ApplySource {
 /// A replay: what the home's saved apply holds, with the platform's input at this start. A
 /// home with no saved apply answers `conflict` `accepted_absent`, one whose saved apply cannot
 /// be read `accepted_damaged`; in both, `legacy` with the home's `config.yaml` runs instead.
-#[derive(
-    Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize, schemars::JsonSchema,
-)]
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ReplaySource {
     #[serde(default)]
@@ -382,9 +382,8 @@ pub struct ReplaySource {
 /// The parameters a host kept for `config.yaml` before applies were saved; a replay runs them
 /// with that file only while the home holds no saved apply. Credentials are not among them: the
 /// replay's `platform` gives those.
-#[derive(
-    Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize, schemars::JsonSchema,
-)]
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[cfg_attr(any(feature = "schema", test), derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LegacySetup {
     #[serde(default)]

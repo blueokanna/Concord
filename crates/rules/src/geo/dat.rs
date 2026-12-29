@@ -259,29 +259,33 @@ impl<'a> SiteAccumulator<'a> {
     }
 
     fn finish(self) -> SiteMatcher {
-        let plain_index = (self.plain.len() > 8)
-            .then(|| AhoCorasick::new(self.plain.iter().map(|p| p.as_bytes())).ok())
-            .flatten();
-        let plain_bytes = self.plain.capacity() * size_of::<Box<str>>()
-            + self.plain.iter().map(|s| s.len()).sum::<usize>();
+        let plain = if self.plain.len() > 8
+            && let Ok(index) = AhoCorasick::new(self.plain.iter().map(|p| p.as_bytes()))
+        {
+            Plain::Indexed(index)
+        } else {
+            Plain::Linear(self.plain)
+        };
         SiteMatcher {
-            plain_bytes,
             set: self.builder.build(),
-            plain: self.plain,
-            plain_index,
+            plain,
             regexes: self.regexes,
             polarity: self.polarity,
         }
     }
 }
 
+#[derive(Debug)]
+enum Plain {
+    Linear(Vec<Box<str>>),
+    Indexed(AhoCorasick),
+}
+
 /// One category of `GeoSite.dat`, ready to match host names.
 #[derive(Debug)]
 pub struct SiteMatcher {
-    plain_bytes: usize,
     set: Option<DomainSet>,
-    plain: Vec<Box<str>>,
-    plain_index: Option<AhoCorasick>,
+    plain: Plain,
     regexes: SiteRegexes,
     polarity: MatchPolarity,
 }
@@ -289,11 +293,13 @@ pub struct SiteMatcher {
 impl SiteMatcher {
     pub(super) fn heap_bytes(&self) -> usize {
         self.set.as_ref().map_or(0, DomainSet::heap_bytes)
-            + self.plain_bytes
-            + self
-                .plain_index
-                .as_ref()
-                .map_or(0, AhoCorasick::memory_usage)
+            + match &self.plain {
+                Plain::Linear(list) => {
+                    list.capacity() * size_of::<Box<str>>()
+                        + list.iter().map(|s| s.len()).sum::<usize>()
+                }
+                Plain::Indexed(index) => index.memory_usage(),
+            }
     }
 
     pub fn matches(&self, host: &str) -> bool {
@@ -310,9 +316,9 @@ impl SiteMatcher {
         if self.set.as_ref().is_some_and(|set| set.has(host)) {
             return true;
         }
-        let plain = match &self.plain_index {
-            Some(index) => index.is_match(host),
-            None => self.plain.iter().any(|p| host.contains(&**p)),
+        let plain = match &self.plain {
+            Plain::Indexed(index) => index.is_match(host),
+            Plain::Linear(list) => list.iter().any(|p| host.contains(&**p)),
         };
         plain || self.regexes.is_match(host)
     }
@@ -498,6 +504,25 @@ mod tests {
             load_site_file(Cursor::new(&bytes), "x", &[], MatchPolarity::Negated, 4096).unwrap();
         assert!(negated.matches("google.com") && !negated.matches("baidu.com"));
         assert!(!negated.matches(""));
+    }
+
+    #[test]
+    fn indexed_plain_patterns_match_substrings() {
+        let patterns = [
+            "apple", "pear", "peach", "melon", "banana", "lime", "lemon", "fig", "orange",
+        ];
+        let domains: Vec<_> = patterns.iter().map(|&s| (KIND_PLAIN, s, &[][..])).collect();
+        let data = site("fruit", &domains);
+        let matcher = load_site_file(
+            Cursor::new(data),
+            "fruit",
+            &[],
+            MatchPolarity::Positive,
+            4096,
+        )
+        .unwrap();
+        assert!(matcher.matches("my.orange.example"));
+        assert!(!matcher.matches("fruit.example"));
     }
 
     #[test]

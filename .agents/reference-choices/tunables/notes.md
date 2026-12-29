@@ -3,12 +3,12 @@
 BBR uses the 200 ms minimum ProbeRTT duration (basis B, mihomo
 `transport/tuic/congestion_v2/bbr_sender.go:53`). The single constant now lives in
 `vendor/quinn-proto/src/congestion/bbr/rtt.rs::PROBE_RTT_TIME` and is registered in
-`vendor/PATCHES.md`.
+`.agents/PATCHES.md`.
 
 Stock BBR caps its window at 20000 packets (basis B, mihomo `transport/tuic/congestion/cubic_sender.go:18`
 `MaxCongestionWindowPackets`, applied at `transport/tuic/congestion_v2/bbr_sender.go:309`). The constant lives in
 `vendor/quinn-proto/src/congestion/bbr/mod.rs::K_MAX_CONGESTION_WINDOW_PACKETS` and is registered in
-`vendor/PATCHES.md`.
+`.agents/PATCHES.md`.
 
 The MASQUE benchmark peer reads 8192 bytes per TCP read, matching Rust Tokio 1.54.1
 `src/io/util/mod.rs:88` (basis B, the runtime copy helper's default).

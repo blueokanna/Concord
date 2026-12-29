@@ -24,12 +24,12 @@ use crate::{ClientFingerprint, EchLookup, TlsConnector, TlsOptions};
 
 const PUBLIC_NAME: &str = "ech.com";
 const INNER_NAME: &str = "foobar.com";
-static STALE_LIST: &[u8] = include_bytes!("../../../../vendor/boring/test/echconfiglist");
-static SERVED_CONFIG: &[u8] = include_bytes!("../../../../vendor/boring/test/echconfig-2");
-static SERVED_LIST: &[u8] = include_bytes!("../../../../vendor/boring/test/echconfiglist-2");
-static SERVED_KEY: &[u8] = include_bytes!("../../../../vendor/boring/test/echkey-2");
-static ROTATED_CONFIG: &[u8] = include_bytes!("../../../../vendor/boring/test/echconfig");
-static ROTATED_KEY: &[u8] = include_bytes!("../../../../vendor/boring/test/echkey");
+use concord_test_support::ech::ECHCONFIG as ROTATED_CONFIG;
+use concord_test_support::ech::ECHCONFIG_2 as SERVED_CONFIG;
+use concord_test_support::ech::ECHCONFIGLIST as STALE_LIST;
+use concord_test_support::ech::ECHCONFIGLIST_2 as SERVED_LIST;
+use concord_test_support::ech::ECHKEY as ROTATED_KEY;
+use concord_test_support::ech::ECHKEY_2 as SERVED_KEY;
 
 struct Server {
     addr: SocketAddr,

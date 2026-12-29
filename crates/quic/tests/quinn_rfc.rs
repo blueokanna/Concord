@@ -1,4 +1,4 @@
-//! Wire-level RFC regression tests for vendored `quinn-proto` patches.
+//! Wire-level RFC regression tests for the `quinn-proto` patches.
 //!
 //! Uses a plaintext mock `crypto::Session` so arbitrary valid or malformed QUIC frames can be
 //! injected directly into a real `quinn_proto::Endpoint` + `Connection` state machine.

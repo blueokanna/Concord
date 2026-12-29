@@ -21,6 +21,15 @@ On Windows the build compiles BoringSSL from source and also needs:
 
 Android's `libconcord.so` is built by the embedding application with the Android NDK.
 
+### Embedding the matcher
+
+`cargo build --release -p concord-rules` builds the standalone matcher with the plain profile parser. The desktop and
+mobile cores and a direct build of `concord-config` include encrypted profiles by default. A host parsing plaintext only
+can use `concord-config` with `default-features = false`. That build rejects age-encrypted input and `age-secret-key`.
+
+`concord-kernel` uses `core` and `alloc` for address, matching and wire primitives. It builds without an operating system.
+The shared quota type requires 64-bit atomics.
+
 ## Running
 
 ```sh

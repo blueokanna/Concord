@@ -260,7 +260,7 @@ pub(super) enum Upload {
 
 /// Custom stateless 16-byte `ConnectionIdGenerator` (8 B nonce + 8 B per-socket HMAC-SHA256)
 /// whose `validate()` rejects unknown short-header CIDs so `quinn-proto` never emits Stateless
-/// Resets (`vendor/quinn-proto/src/endpoint.rs:259-272`) and writes zero state on `generate_cid`.
+/// Resets (`quinn-proto/src/endpoint.rs:259-272`) and writes zero state on `generate_cid`.
 pub(super) struct JlsCidGenerator {
     cid_mac_key: hmac::Key,
 }
