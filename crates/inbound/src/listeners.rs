@@ -165,9 +165,9 @@ struct ListenerRuntime {
     handshake_quota: Arc<Quota>,
 }
 
-/// Owns the accept tasks and the connections they took. Those end when a reload drops their port
-/// or changes its [`Terms`], and otherwise run on, past a stop as well, under the policy they came
-/// in with.
+/// Owns the accept tasks and the connections they accept. A reload closes existing connections
+/// if it removes their port or changes the listener's settings or credentials. Connections that
+/// stay open keep the policy they were admitted under, even after [`Self::stop_all`].
 pub struct Listeners {
     runtime: Arc<ListenerRuntime>,
     running: Arc<Mutex<HashMap<ListenerId, Vec<Port>>>>,
